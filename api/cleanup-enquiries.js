@@ -168,11 +168,11 @@ Contact paths. Quote form: /contact-us/ and the home page section /#quote. Phone
   links: {
     audit: "/contact-us/",
     auditLabel: "Get a free quote",
-    book: "https://wa.me/447587415299?text=Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20(ref%3A%20chatbot)%20",
+    book: "https://wa.me/447587415299?text=(ref%3A%20chatbot)%20Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20",
     bookLabel: "WhatsApp",
     phone: "01942 802880",
     phoneHref: "tel:+441942802880",
-    whatsapp: "https://wa.me/447587415299?text=Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20(ref%3A%20chatbot)%20",
+    whatsapp: "https://wa.me/447587415299?text=(ref%3A%20chatbot)%20Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20",
     email: "info@dandproofingandbuilding.co.uk"
   },
   lead: {
@@ -236,7 +236,7 @@ Contact paths. Quote form: /contact-us/ and the home page section /#quote. Phone
   actions: [
     { id: "phone", label: "Call Dale", href: "tel:+441942802880" },
     { id: "quote", label: "Get a quote", href: "/contact-us/" },
-    { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/447587415299?text=Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20(ref%3A%20chatbot)%20" },
+    { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/447587415299?text=(ref%3A%20chatbot)%20Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20" },
     { id: "areas", label: "Areas we cover", href: "/locations/" },
     { id: "gallery", label: "See the gallery", href: "/gallery/" },
     { id: "survey", label: "Drone survey", href: "/drone-roof-survey/" }

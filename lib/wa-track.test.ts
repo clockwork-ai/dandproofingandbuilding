@@ -40,20 +40,38 @@ function textOf(href: string): string {
   return new URL(href).searchParams.get("text") ?? "";
 }
 
-test("utm_source marks the visit as an ad", () => {
+test("only Facebook utm sources count as an ad", () => {
   assert.equal(searchHasAdSource("?utm_source=facebook"), true);
-  assert.equal(searchHasAdSource("utm_source=google&utm_medium=cpc"), true);
-  const store = memory();
-  assert.equal(rememberAdVisit("?utm_source=facebook", store), true);
-  assert.equal(store.getItem(AD_STORAGE_KEY), "1");
+  assert.equal(searchHasAdSource("?utm_source=fb"), true);
+  assert.equal(searchHasAdSource("?utm_source=%20META%20"), true);
+  assert.equal(searchHasAdSource("?utm_source=Instagram"), true);
+  assert.equal(searchHasAdSource("?utm_source=IG"), true);
+  assert.equal(searchHasAdSource("?utm_source=google"), false);
+  assert.equal(searchHasAdSource("?utm_source=gbp"), false);
+  assert.equal(searchHasAdSource("?utm_source=email"), false);
+  assert.equal(searchHasAdSource("utm_source=google&utm_medium=cpc"), false);
+  const facebook = memory();
+  assert.equal(rememberAdVisit("?utm_source=facebook", facebook), true);
+  assert.equal(facebook.getItem(AD_STORAGE_KEY), "1");
+  const google = memory();
+  assert.equal(rememberAdVisit("?utm_source=google", google), false);
+  assert.equal(google.getItem(AD_STORAGE_KEY), null);
+  assert.equal(rememberAdVisit("?utm_source=gbp", google), false);
+  assert.equal(rememberAdVisit("?utm_source=email", google), false);
+  assert.equal(google.getItem(AD_STORAGE_KEY), null);
 });
 
-test("fbclid marks the visit as an ad", () => {
+test("fbclid marks the visit as an ad only when it is not blank", () => {
   assert.equal(searchHasAdSource("?fbclid=IwAR123"), true);
-  assert.equal(searchHasAdSource("?utm_source=facebook&fbclid=IwAR123"), true);
+  assert.equal(searchHasAdSource("?utm_source=google&fbclid=IwAR123"), true);
+  assert.equal(searchHasAdSource("?fbclid="), false);
+  assert.equal(searchHasAdSource("?fbclid=%20%20"), false);
   const store = memory();
   assert.equal(rememberAdVisit("fbclid=abc", store), true);
   assert.equal(store.getItem(AD_STORAGE_KEY), "1");
+  const blank = memory();
+  assert.equal(rememberAdVisit("?fbclid=", blank), false);
+  assert.equal(blank.getItem(AD_STORAGE_KEY), null);
 });
 
 test("a normal visit is not an ad", () => {
@@ -61,19 +79,18 @@ test("a normal visit is not an ad", () => {
   assert.equal(searchHasAdSource("?utm_medium=cpc"), false);
   assert.equal(searchHasAdSource("?utm_source="), false);
   assert.equal(searchHasAdSource("?utm_source=%20"), false);
-  assert.equal(searchHasAdSource("?fbclid="), false);
-  assert.equal(searchHasAdSource("?fbclid=%20%20"), false);
   const store = memory();
   assert.equal(rememberAdVisit("", store), false);
   assert.equal(store.getItem(AD_STORAGE_KEY), null);
   assert.equal(rememberAdVisit("?gclid=abc", store), false);
+  assert.equal(store.getItem(AD_STORAGE_KEY), null);
 });
 
 test("an ad landing is remembered on the next page in the session", () => {
   const store = memory();
   assert.equal(rememberAdVisit("?fbclid=IwAR1", store), true);
   assert.equal(rememberAdVisit("", store), true);
-  assert.equal(rememberAdVisit("?utm_medium=cpc", store), true);
+  assert.equal(rememberAdVisit("?utm_source=google", store), true);
   assert.equal(store.getItem(AD_STORAGE_KEY), "1");
 });
 
@@ -122,7 +139,7 @@ test("prefill tags keep the WhatsApp number and a trailing space where the visit
     false,
   );
   assert.equal(new URL(quote).pathname, `/${WHATSAPP_NUMBER}`);
-  assert.equal(textOf(quote), "Hi Dale, I found you online. I'm after a quote for: (ref: home-hero) ");
+  assert.equal(textOf(quote), "(ref: home-hero) Hi Dale, I found you online. I'm after a quote for: ");
 
   const emergency = tagWhatsAppHref(
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi, emergency: ")}`,
@@ -130,10 +147,10 @@ test("prefill tags keep the WhatsApp number and a trailing space where the visit
     "emergency-banner",
     false,
   );
-  assert.equal(textOf(emergency), "Hi, emergency: (ref: roofers-bolton-emergency-banner) ");
+  assert.equal(textOf(emergency), "(ref: roofers-bolton-emergency-banner) Hi, emergency: ");
 
   const photo = tagWhatsAppHref(`https://wa.me/${WHATSAPP_NUMBER}`, "/contact-us/", "contact-photo", false);
-  assert.equal(textOf(photo), "Hi Dale. (ref: contact-us-contact-photo)");
+  assert.equal(textOf(photo), "(ref: contact-us-contact-photo) Hi Dale.");
   assert.equal(new URL(photo).pathname, `/${WHATSAPP_NUMBER}`);
 
   const quoteForm = tagMessage(
@@ -144,14 +161,14 @@ test("prefill tags keep the WhatsApp number and a trailing space where the visit
   );
   assert.equal(
     quoteForm,
-    "Hi Dale, I'd like a free quote. (ref: home-quote-form)\nName: Jane\nPhone: 07700900123\nJob: Roof repair",
+    "(ref: home-quote-form) Hi Dale, I'd like a free quote.\nName: Jane\nPhone: 07700900123\nJob: Roof repair",
   );
 });
 
 test("a second pass replaces the ref tag instead of stacking it", () => {
   const once = tagWhatsAppHref(`https://wa.me/${WHATSAPP_NUMBER}`, "/", "footer", false);
   const twice = tagWhatsAppHref(once, "/contact-us/", "footer", false);
-  assert.equal(textOf(twice), "Hi Dale. (ref: contact-us-footer)");
+  assert.equal(textOf(twice), "(ref: contact-us-footer) Hi Dale.");
   assert.equal(textOf(twice).match(/\(ref:/g)?.length, 1);
 });
 
@@ -172,7 +189,7 @@ test("free drone survey wording follows the ad visit", () => {
   );
   assert.equal(
     neutralForm,
-    "Hi Dale, I'd like a free drone roof survey. (ref: free-drone-survey-free-drone-form)\nName: Ada\nPhone: 07700900123\nNoticed: Gutters",
+    "(ref: drone-form) Hi Dale, I'd like a free drone roof survey.\nName: Ada\nPhone: 07700900123\nNoticed: Gutters",
   );
 
   const adForm = tagMessage(
@@ -183,7 +200,7 @@ test("free drone survey wording follows the ad visit", () => {
   );
   assert.equal(
     adForm,
-    "Hi Dale, I'd like a free drone roof survey (from your Facebook ad). (ref: free-drone-survey-free-drone-form)\nName: Ada",
+    "(ref: drone-form) Hi Dale, I'd like a free drone roof survey (from your Facebook ad).\nName: Ada",
   );
 
   const rememberedAd = tagMessage(
@@ -194,17 +211,17 @@ test("free drone survey wording follows the ad visit", () => {
   );
   assert.equal(
     rememberedAd,
-    "Hi Dale, I'd like a free drone roof survey. (ref: free-drone-survey-free-drone-form)\nName: Ada",
+    "(ref: drone-form) Hi Dale, I'd like a free drone roof survey.\nName: Ada",
   );
 
   const button = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(droneButtonOpening(false))}`;
   assert.equal(
     textOf(tagWhatsAppHref(button, "/free-drone-survey/", "free-drone-button", false)),
-    "Hi Dale, I'd like a free drone roof survey. My postcode is: (ref: free-drone-survey-free-drone-button) ",
+    "(ref: drone-button) Hi Dale, I'd like a free drone roof survey. My postcode is: ",
   );
   assert.equal(
     textOf(tagWhatsAppHref(button, "/free-drone-survey/", "free-drone-button", true)),
-    "Hi Dale, I'd like a free drone roof survey (from your Facebook ad). My postcode is: (ref: free-drone-survey-free-drone-button) ",
+    "(ref: drone-button) Hi Dale, I'd like a free drone roof survey (from your Facebook ad). My postcode is: ",
   );
 });
 
@@ -242,7 +259,7 @@ test("event payloads name the button or form and the page path", () => {
 test("chatbot WhatsApp link keeps the same number and stays in sync", () => {
   const href = chatbotWhatsAppHref();
   assert.equal(href.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`), true);
-  assert.equal(textOf(href), "Hi Dale, I found you online. I'm after a quote for: (ref: chatbot) ");
+  assert.equal(textOf(href), "(ref: chatbot) Hi Dale, I found you online. I'm after a quote for: ");
   assert.equal(business.links.whatsapp, href);
   assert.equal(business.links.book, href);
   assert.equal(business.links.phone, "01942 802880");

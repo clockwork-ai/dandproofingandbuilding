@@ -13,6 +13,7 @@ export const DRONE_BUTTON_NEUTRAL = "Hi Dale, I'd like a free drone roof survey.
 export const DRONE_BUTTON_AD = "Hi Dale, I'd like a free drone roof survey (from your Facebook ad). My postcode is: ";
 
 const REF_PATTERN = /\s*\(ref: [^)]*\)/g;
+const FACEBOOK_SOURCES = new Set(["facebook", "fb", "meta", "instagram", "ig"]);
 
 export type KeyValueStore = {
   getItem(key: string): string | null;
@@ -26,16 +27,18 @@ export type TrackEvent = {
   props: Record<string, string>;
 };
 
+/** A Facebook ad visit: a real fbclid, or utm_source of facebook, fb, meta, instagram or ig. */
 export function searchHasAdSource(search: string): boolean {
   const raw = search.startsWith("?") ? search.slice(1) : search;
   const params = new URLSearchParams(raw);
-  const utm = params.get("utm_source");
-  if (utm && utm.trim()) return true;
   const fbclid = params.get("fbclid");
-  return Boolean(fbclid && fbclid.trim());
+  if (fbclid && fbclid.trim()) return true;
+  const utm = params.get("utm_source");
+  if (!utm) return false;
+  return FACEBOOK_SOURCES.has(utm.trim().toLowerCase());
 }
 
-/** True when this URL or an earlier page in the same tab came from an ad. */
+/** True when this URL, or an earlier page in this tab, was a Facebook ad visit. Only that result is stored. */
 export function rememberAdVisit(search: string, store: KeyValueStore): boolean {
   if (searchHasAdSource(search)) {
     try {
@@ -81,18 +84,21 @@ export function pagePath(pathname: string): string {
 }
 
 export function refTag(pathname: string, button: string): string {
+  if (button === "free-drone-form") return "(ref: drone-form)";
+  if (button === "free-drone-button") return "(ref: drone-button)";
   const slug = pathname ? pageSlug(pathname) : "";
   const id = slug ? `${slug}-${button}` : button;
   return `(ref: ${id})`;
 }
 
+/** Tag goes first, so it never sits between the prompt and what the visitor types. */
 export function withRef(text: string, pathname: string, button: string): string {
   const tag = refTag(pathname, button);
   const without = text.replace(REF_PATTERN, "");
   const trailing = /\s$/.test(without);
   const core = without.trim();
   if (!core) return tag;
-  return trailing ? `${core} ${tag} ` : `${core} ${tag}`;
+  return trailing ? `${tag} ${core} ` : `${tag} ${core}`;
 }
 
 export function droneFormOpening(fromAd: boolean): string {

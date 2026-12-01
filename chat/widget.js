@@ -1,5 +1,5 @@
 (() => {
-  const whatsappHref = "https://wa.me/447587415299?text=Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20(ref%3A%20chatbot)%20";
+  const whatsappHref = "https://wa.me/447587415299?text=(ref%3A%20chatbot)%20Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20";
   const root = document.createElement("div");
   root.className = "cw-chat";
   root.innerHTML = `
