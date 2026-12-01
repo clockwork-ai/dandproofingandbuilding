@@ -40,10 +40,20 @@ async function bundle(entry, outfile) {
 await bundle("server/chat.ts", "api/chat.js");
 await bundle("server/cleanup.ts", "api/cleanup-enquiries.js");
 await bundle("server/quote.ts", "api/quote.js");
+await build({
+  entryPoints: ["client/track.ts"],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2022",
+  outfile: path.join(publicDir, "track.js"),
+  legalComments: "none",
+});
 
 const skip = new Set([
   "api",
   "lib",
+  "client",
   "server",
   "scripts",
   "node_modules",
@@ -73,12 +83,25 @@ async function htmlFiles(dir) {
 }
 const pages = await htmlFiles(publicDir);
 const leftOver = [];
+const tracker = '<script src="/track.js"></script>';
+let tracked = 0;
 for (const file of pages) {
   const before = await readFile(file, "utf8");
   let after = before;
   for (const [token, value] of Object.entries(placeholders)) after = after.replaceAll(token, value);
   if (after.includes("{{WHICH_")) leftOver.push(path.relative(publicDir, file));
+  // The Search Console file must stay byte for byte. Every other page gets the click tracker.
+  if (path.basename(file) !== "google8befe8a7d9c26cd2.html" && !after.includes('src="/track.js"')) {
+    const withTrack = after.replace(/<body(\s[^>]*)?>/i, (match) => `${match}\n${tracker}`);
+    if (withTrack === after) {
+      console.error(`\nBuild stopped: no body tag for track.js in ${path.relative(publicDir, file)}\n`);
+      process.exit(1);
+    }
+    after = withTrack;
+    tracked += 1;
+  }
   if (after !== before) await writeFile(file, after);
 }
+console.log(`Click tracking: track.js on ${tracked} pages.`);
 if (leftOver.length) fail(`a {{WHICH_...}} placeholder was left in: ${leftOver.join(", ")}.`);
 console.log(`Which? reviews: ${which.count} at ${which.rating}, ${which.recommendPercent}% recommend, filled into ${pages.length} pages.`);

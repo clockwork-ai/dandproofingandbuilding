@@ -1,4 +1,5 @@
 (() => {
+  const whatsappHref = "https://wa.me/447587415299?text=Hi%20Dale%2C%20I%20found%20you%20online.%20I'm%20after%20a%20quote%20for%3A%20(ref%3A%20chatbot)%20";
   const root = document.createElement("div");
   root.className = "cw-chat";
   root.innerHTML = `
@@ -39,7 +40,7 @@
       <nav class="cw-links" aria-label="Next steps">
         <a class="cw-quote" href="/contact-us/">Get a free quote</a>
         <a class="cw-phone" href="tel:+441942802880">01942 802880</a>
-        <a class="cw-wa" href="https://wa.me/447587415299" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="cw-wa" href="${whatsappHref}" target="_blank" rel="noopener">WhatsApp</a>
       </nav>
     </section>
   `;
@@ -93,15 +94,15 @@
     formSubmit: "Save for Dale",
     auditHref: "/contact-us/",
     auditLabel: "Get a free quote",
-    bookHref: "https://wa.me/447587415299",
+    bookHref: whatsappHref,
     bookLabel: "WhatsApp",
     phoneHref: "tel:+441942802880",
     phone: "01942 802880",
-    whatsappHref: "https://wa.me/447587415299",
+    whatsappHref,
     actions: [
       { id: "quote", label: "Get a quote", href: "/contact-us/" },
       { id: "phone", label: "Call Dale", href: "tel:+441942802880" },
-      { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/447587415299" },
+      { id: "whatsapp", label: "WhatsApp", href: whatsappHref },
       { id: "areas", label: "Areas we cover", href: "/locations/" },
       { id: "gallery", label: "See the gallery", href: "/gallery/" },
       { id: "survey", label: "Drone survey", href: "/drone-roof-survey/" },
@@ -218,7 +219,7 @@
     quote.textContent = next.auditLabel || "Get a free quote";
     phone.href = safeHref(next.phoneHref, "tel:+441942802880");
     phone.textContent = next.phone || "01942 802880";
-    whatsapp.href = safeHref(next.whatsappHref || next.bookHref, "https://wa.me/447587415299");
+    whatsapp.href = safeHref(next.whatsappHref || next.bookHref, whatsappHref);
     whatsapp.textContent = next.bookLabel || "WhatsApp";
     if (next.nudge && next.nudge.text) nudgeOpen.textContent = next.nudge.text;
     if (!visitorHasSpoken()) renderSuggestions(next.suggestions);
