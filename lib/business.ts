@@ -102,6 +102,8 @@ const towns = [
   "cheshire",
   "eccles",
   "farnworth",
+  "hale",
+  "heaton-and-lostock",
   "hindley",
   "irlam",
   "kearsley",
@@ -114,6 +116,8 @@ const towns = [
   "swinton",
   "trafford",
   "walkden",
+  "wilmslow",
+  "worsley",
 ] as const;
 
 const pages = [
@@ -183,7 +187,12 @@ Areas. Based on Park Road, Westhoughton BL5, working across the North West. If s
 - Altrincham, 13 miles, WA14, WA15
 - Cheshire, 14 miles, WA14, WA15, SK7, M33
 - Bramhall, 20 miles, SK7
-Worsley is named on the home page and in the site details. It has no town page and no postcode of its own on the site. Westhoughton is the base, BL5, including the office postcode BL5 3HB. If a place is not in this list, it is not on the areas page. The areas page says: not on the list, ask anyway. Do not promise cover. Tell them to ring or WhatsApp the postcode so Dale can confirm. The areas page is /locations/.
+Town pages with no mile figure published. Do not invent one. These four are on the areas page and are not on the home page mile list. If someone asks about Hale, Bowdon, Heaton, Lostock, Wilmslow or Worsley, say yes, we cover them, and point them to the areas page in words. Heaton and Lostock means Heaton and Lostock in Bolton, so it is not confused with the other Heatons.
+- Hale and Bowdon, WA14, WA15
+- Heaton and Lostock in Bolton, BL1, BL6
+- Wilmslow, SK9
+- Worsley, M28. Worsley now has roofing and building pages and postcode M28. Worsley is still named on the home page.
+Westhoughton is the base, BL5, including the office postcode BL5 3HB. If a place is not in this list, it is not on the areas page. The areas page says: not on the list, ask anyway. Do not promise cover. Tell them to ring or WhatsApp the postcode so Dale can confirm. The areas page is /locations/.
 
 Trust, only as published. Which? Trusted Trader. Rated ${which.rating} from ${which.count} reviews. ${whichScoresSentence(which)}, and ${which.recommendPercent}% of customers recommend them. Facebook: 887 followers, 100% recommend. Instagram: 731 posts, @dandp_roofing_and_buildingltd. The home page shows four of the ${which.count} Which? reviews, and says to read every one on Which?: Highly Recommended (Jul 2026), Great Service (May 2026), Great work and service (May 2026), Realistically, would be a 10 Star Review (Jun 2026). Two short lines you may repeat exactly, and not extend: "They did not increase the roofing quote." and, from Nick Wilder, "completed to a very high standard and exactly at the price we were quoted." Thirty years on roofs and buildings across Bolton and Greater Manchester. Which? page: https://trustedtraders.which.co.uk/businesses/d-p-roofing-building-ltd/
 
